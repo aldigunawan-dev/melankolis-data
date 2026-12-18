@@ -1,0 +1,16 @@
+# Keep private manuscript files, exports, and local archives out of the site.
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/styles.css
+!/app.js
+!/vendor/
+/vendor/*
+!/vendor/fflate.js
+!/vendor/fflate-LICENSE.txt
+!/vendor/marked.js
+!/vendor/marked-LICENSE.txt
+!/vendor/purify.js
+!/vendor/purify-LICENSE.txt
