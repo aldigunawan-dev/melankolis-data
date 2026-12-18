@@ -26,15 +26,15 @@ Pilih **Lihat contoh** untuk mencoba pembaca dengan data fiktif. Pilih **Pilih b
 
 ## Google Drive di web dan HP
 
-Fitur ini opsional. Kode tidak menyertakan kredensial. Masuk melalui situs dari browser biasa, termasuk Chrome di Android. Jangan gunakan OAuth Desktop, token.json atau client_secret.json pada halaman web.
+Fitur ini opsional. Situs resmi mengisi Client ID OAuth Web publik dan nomor proyek. API key dan Client Secret tidak disertakan dalam kode. Masuk melalui situs dari browser biasa, termasuk Chrome di Android. Jangan gunakan OAuth Desktop, token.json atau client_secret.json pada halaman web.
 
 ### Konfigurasi untuk pemilik proyek
 
 1. Di [Google Cloud](https://console.cloud.google.com/apis/dashboard), pilih proyek yang sudah digunakan untuk sinkronisasi. Aktifkan [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) dan [Google Picker API](https://console.cloud.google.com/apis/library/picker.googleapis.com).
 2. Di Google Auth Platform, cek informasi aplikasi dan [Audience](https://console.cloud.google.com/auth/audience). Jika aplikasi External masih Testing, tambahkan akun pemakai sebagai test user. Tambahkan scope https://www.googleapis.com/auth/drive.file pada Data Access. Pertahankan konfigurasi skrip desktop yang masih dipakai.
 3. Di [Clients](https://console.cloud.google.com/auth/clients) buat klien baru jenis **Web application**. Daftarkan Authorized JavaScript origin `https://aldigunawan-dev.github.io` tanpa jalur atau garis miring terakhir. Alur ini menggunakan popup.
-4. Di [Credentials](https://console.cloud.google.com/apis/credentials) buat API key untuk Google Picker. Gunakan pembatasan Websites `https://aldigunawan-dev.github.io/*` dan pembatasan API ke Google Picker API. Catat nomor proyek numerik di [halaman proyek](https://console.cloud.google.com/home/dashboard).
-5. Isi Client ID Web, nomor proyek dan API key terbatas di **Google Drive**. Opsi ingat konfigurasi menyimpan tiga nilai web tersebut tanpa enkripsi di localStorage. Gunakan hanya pada perangkat pribadi. Origin GitHub Pages digunakan bersama dengan proyek lain di domain pengguna yang sama. Gunakan domain khusus bila ada situs lain yang tidak tepercaya.
+4. Di [Credentials](https://console.cloud.google.com/apis/credentials) buat API key untuk Google Picker. Pada Websites, daftarkan dua entri terpisah, `https://aldigunawan-dev.github.io/*` dan `https://docs.google.com/*`. Google Picker berjalan dalam iframe dari docs.google.com. Pada Restrict key, pilih Google Picker API dan Google Drive API. Catat nomor proyek numerik di [halaman proyek](https://console.cloud.google.com/home/dashboard).
+5. Di situs resmi, buka **Google Drive** dan isi API key terbatas. Jika memakai proyek lain, ubah Client ID Web dan nomor proyek di bagian OAuth Web. Opsi ingat konfigurasi menyimpan tiga nilai web tersebut tanpa enkripsi di localStorage. Gunakan hanya pada perangkat pribadi. Origin GitHub Pages digunakan bersama dengan proyek lain di domain pengguna yang sama. Gunakan domain khusus bila ada situs lain yang tidak tepercaya.
 6. Pilih **Masuk dengan Google → Pilih berkas Drive**. Pilih beberapa berkas .md asli, lalu **Buka pilihan**. Ulangi per subfolder. **Daftar akses** menawarkan berkas yang sudah dibagikan ke aplikasi. Pilih hanya berkas aktif dan hindari nama ganda.
 
 ### Mengelola perubahan

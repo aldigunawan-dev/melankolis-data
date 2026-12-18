@@ -1,6 +1,9 @@
 'use strict';
 // Google OAuth access tokens live only in this closure. Imported files cannot supply remote IDs.
 const drive=(()=>{
+  // Public OAuth identifier for this deployment. Never embed a secret or API key.
+  const hosted=location.origin==='https://aldigunawan-dev.github.io';
+  const webClient=hosted?'848958461600-bu5l7erdmt2rkmma4ofbtp2ntteekpi3.apps.googleusercontent.com':'';
   const scope='https://www.googleapis.com/auth/drive.file';
   const root='https://www.googleapis.com/drive/v3/files';
   let auth='',expiry=0,config={},loading,gen=0;
@@ -20,17 +23,23 @@ const drive=(()=>{
   }
   const safeId=id=>{if(!/^[\w-]+$/.test(id))throw Error('ID Drive tidak valid.');return id};
   function connect(body){
-    const id=input('Client ID aplikasi web','text',config.id||''),project=input('Nomor proyek Google Cloud','text',config.project||''),key=input('API key khusus Google Picker','password',config.key||'');
+    const id=input('Client ID aplikasi web','text',config.id||webClient),project=input('Nomor proyek Google Cloud','text',config.project||id.value.split('-')[0]||''),key=input('API key khusus Google Picker','password',config.key||'');
     const remember=el('label','hint'),check=el('input');check.type='checkbox';check.checked=!!config.key;
     remember.append(check,' Ingat konfigurasi web di browser pribadi ini');
-    const steps=el('details','guide');steps.open=!config.id;
+    const steps=el('details','guide');steps.open=!config.key;
     const link=(name,url)=>{const a=el('a','',name);a.href=url;a.target='_blank';a.rel='noreferrer';return a};
-    steps.append(el('summary','','Pengaturan Google Cloud sekali saja'),
-      info('Pilih proyek Google Cloud yang sama. Aktifkan Google Drive API dan Google Picker API. Tambahkan akunmu sebagai pengguna uji jika aplikasi berstatus Testing.'),
-      link('Buka Google Cloud','https://console.cloud.google.com/apis/credentials'),
-      info('Buat OAuth Client ID jenis Web application. Tambahkan Authorized JavaScript origin berikut tanpa jalur atau garis miring terakhir.'),
-      el('code','',location.origin),
-      info('Buat API key untuk situs web, batasi ke Google Picker API dan perujuk '+location.origin+'/*. Isi nomor proyek numerik dari halaman ringkasan proyek. Jangan gunakan client secret, token atau OAuth desktop.'));
+    const projectURL='?project=melankolis-gdocs';
+    steps.append(el('summary','','Pengaturan Google Cloud'),
+      info(hosted?'Client ID Web dan nomor proyek sudah diisi untuk Melankolis. Aktifkan kedua API di proyek yang sama.':'Aktifkan Google Drive API dan Google Picker API pada proyek yang sama.'),
+      bar(link('Google Drive API','https://console.cloud.google.com/apis/library/drive.googleapis.com'+(hosted?projectURL:'')),link('Google Picker API','https://console.cloud.google.com/apis/library/picker.googleapis.com'+(hosted?projectURL:''))),
+      info('Buat API key untuk web melalui Create credentials → API key. Pilih Websites dan tambahkan kedua alamat berikut secara terpisah.'),
+      el('code','',location.origin+'/*'),el('br'),el('code','','https://docs.google.com/*'),
+      info('Pilih Restrict key lalu Google Picker API dan Google Drive API. Simpan, kemudian tempel API key di kolom bawah. Jangan gunakan client secret atau token.'),
+      link('Buka Credentials','https://console.cloud.google.com/apis/credentials'+(hosted?projectURL:'')));
+    if(!hosted)steps.append(info('Gunakan OAuth Web application. Authorized JavaScript origin untuk situs ini adalah '+location.origin+'.'));
+    const settings=el('details','guide');
+    settings.open=!hosted;
+    settings.append(el('summary','','OAuth Web · Client ID dan nomor proyek'),id,project);
     id.oninput=()=>{if(!project.value)project.value=id.value.trim().match(/^\d+/)?.[0]||''};
     const login=btn('Masuk dengan Google',()=>{
       const cfg={id:id.value.trim(),project:project.value.trim(),key:key.value.trim()};
@@ -51,7 +60,7 @@ const drive=(()=>{
       }catch{failure()}
     },'button primary');
     login.disabled=true;
-    body.append(info('Pilih berkas Markdown yang boleh dibaca dan diperbarui. Token akses hanya disimpan selama sesi.'),steps,id,project,key,remember,bar(login,btn('Lupakan konfigurasi',()=>{
+    body.append(info('Pilih berkas Markdown yang boleh dibaca dan diperbarui. Token akses hanya disimpan selama sesi.'),steps,settings,key,remember,bar(login,btn('Lupakan konfigurasi',()=>{
       logout();config={};try{localStorage.removeItem('melankolis.oauth.web')}catch{}dialog();
     })));
     (loading??=init()).then(()=>login.disabled=false).catch(()=>{loading=null;tell('Tidak dapat memuat layanan Google. Buka ulang saat online.',true)});
