@@ -14,3 +14,10 @@
 !/vendor/marked-LICENSE.txt
 !/vendor/purify.js
 !/vendor/purify-LICENSE.txt
+
+!/vendor/diff.js
+!/vendor/diff-LICENSE.txt
+!/studio.js
+!/atlas.js
+!/drive.js
+!/work.css

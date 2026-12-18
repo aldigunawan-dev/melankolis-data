@@ -2,53 +2,52 @@
 
 [Buka Arsip Melankolis](https://aldigunawan-dev.github.io/melankolis-data/)
 
-Data explorer untuk arsip dan konteks Melankolis.
+Data explorer dan editor Markdown untuk arsip dan konteks Melankolis. Kode situs tersedia secara publik. Simpan naskah, salinan ZIP, kredensial, dan berkas .diff di luar repositori ini.
 
-## Melankolis · Arsip Novel
+## Mulai
 
-Aplikasi statis berbahasa Indonesia untuk mencari dan membaca dokumen konteks. Paket berisi kode aplikasi dan tiga dokumen contoh fiktif yang tertanam di aplikasi.
+Pilih **Lihat contoh** untuk mencoba pembaca dengan data fiktif. Pilih **Pilih berkas konteks** untuk mengimpor satu ZIP atau beberapa berkas Markdown. Arsip dibatasi sampai 1.000 berkas dan 50 MB sebelum dan setelah ekstraksi. Gambar, dokumen Google asli, serta format lain tidak diimpor. Ekspor ulang hanya mencakup dokumen Markdown yang dibaca aplikasi dan riwayat bila dipilih.
 
-## Pakai
+- **Ikhtisar** menampilkan jumlah act, cakupan ringkasan, setup terbuka, dan rujukan yang perlu ditinjau.
+- **Linimasa** memasangkan ID PL-CH…-A… dan AS-CH…-A… serta menyediakan tampilan peristiwa sebelum Chapter 1 dan alur per babak. Urutan kejadian di luar act mengikuti dokumen sumber.
+- **Peta relasi** menghitung penyebutan bersama di profil dan plot. Filter sampai act tertentu hanya memakai ringkasan tersedia. Buka cuplikan untuk mengecek konteks. Angka tidak mengukur kekuatan hubungan.
+- **Setup & payoff** menggunakan State, Type, Setup evidence, Open obligation dan Close condition dari bagian TH-….
+- **Pengetahuan** mengumpulkan baris terkait batas pengetahuan dengan kata kunci. **Cek konsistensi** menandai pola rujukan FILE#ID yang belum ditemukan, ID ganda, dan sebagian perbedaan status. Hasil ini perlu diperiksa penulis.
+- **Bank ide** memakai nama berkas berawalan IDE_ dan baris Status. Tersedia templat melalui Catat ide.
+- Tekan / untuk mencari dan Esc untuk kembali dari pembaca. Kata utuh bisa dimatikan. Tautan Markdown relatif dan rujukan internal bekerja jika berkas tujuan ikut diimpor.
 
-1. Buka halaman, lalu pilih **Pilih berkas konteks**. Untuk mencoba tanpa data pribadi, pilih **Lihat contoh**.
-2. Pilih satu ZIP atau beberapa berkas `.md` / `.markdown`. ZIP boleh memuat subfolder seperti `bootstrap/`, `references/`, dan `mapping/`. Aplikasi membaca berkas Markdown secara rekursif. Aset di dalam ZIP seperti gambar dan Draw.io dilewati.
-3. Pilih kategori atau gunakan kolom pencarian. Untuk pintasan keyboard, tekan `/`.
-4. Pilih hasil untuk membuka dokumen pada bagian yang cocok. Daftar bagian dan rujukan `FILE#SECTION-ID` membantu berpindah jika dokumen tujuan ikut diimpor.
+## Editor dan riwayat
 
-Satu impor memuat satu kumpulan dokumen. Impor berikutnya yang berhasil mengganti kumpulan sebelumnya. Impor dibatasi sampai 50 MB dan 1.000 dokumen Markdown. Untuk memakai konteks terbaru, impor kembali ZIP yang sudah diperbarui.
+1. Buka dokumen dan pilih **Edit konteks**. Tinjau perubahan melalui **Perbedaan**, lalu **Simpan versi** atau Ctrl+S di editor.
+2. **Riwayat** menyimpan isi sebelum perubahan di sesi aktif. Pemulihan menghasilkan versi baru. Hanya tindakan **Kirim ke Drive** yang memperbarui berkas Drive asli.
+3. Untuk menyimpan di perangkat, pilih **Simpan & ekspor → Simpan di perangkat**. Satu cadangan terenkripsi tersedia per profil browser dan origin. Gunakan frasa sandi unik minimal 12 karakter. Pembaruan cadangan memerlukan frasa yang sama. Enkripsi menggunakan PBKDF2-SHA256 dan AES-GCM. Simpanan dapat hilang jika data situs dihapus. Tidak ada pemulihan sandi.
+4. Cadangkan ulang setelah mengedit. Untuk berpindah perangkat, ekspor **ZIP + riwayat** lalu impor ZIP tersebut di perangkat lain. Arsip ini tidak terenkripsi. Tautan dan token Drive tidak disimpan dalam ZIP. Untuk menghubungkan kembali, pilih berkas yang sama dan periksa kecocokan nama dan isi.
+5. **Ekspor .diff** menghasilkan operasi penggantian isi untuk dokumen lama yang berubah sejak impor atau sinkronisasi. Skrip lama menormalisasi tanda kutip. Periksa salinan lokal dan Drive sebelum memakai skrip. Berkas baru dan perubahan naskah Google Docs tidak disertakan. Hindari menerapkan perubahan dua kali.
 
-Berkas dan indeks pencarian ada di memori tab. Setelah halaman dimuat ulang, impor kembali berkas. Aplikasi tidak mengunggah isi berkas, menggunakan penyimpanan browser, atau mengakses Drive. Semua dependensi sudah tersedia di dalam paket.
+## Google Drive di web dan HP
 
-## Publikasi GitHub Pages
+Fitur ini opsional. Kode tidak menyertakan kredensial. Masuk melalui situs dari browser biasa, termasuk Chrome di Android. Jangan gunakan OAuth Desktop, token.json atau client_secret.json pada halaman web.
 
-GitHub Pages menerbitkan isi root branch `gh-pages`. Kode sumber ada di `main`. Simpan ZIP konteks dan naskah di luar repositori publik ini.
+### Konfigurasi untuk pemilik proyek
 
-Setelah perubahan aplikasi di `main` diuji, periksa daftar berkas dan majukan `gh-pages` ke commit yang sudah ditinjau. Perubahan di `main` saja belum memperbarui situs. Pantau hasil publikasi di [Actions](https://github.com/aldigunawan-dev/melankolis-data/actions).
+1. Di [Google Cloud](https://console.cloud.google.com/apis/dashboard), pilih proyek yang sudah digunakan untuk sinkronisasi. Aktifkan [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) dan [Google Picker API](https://console.cloud.google.com/apis/library/picker.googleapis.com).
+2. Di Google Auth Platform, cek informasi aplikasi dan [Audience](https://console.cloud.google.com/auth/audience). Jika aplikasi External masih Testing, tambahkan akun pemakai sebagai test user. Tambahkan scope https://www.googleapis.com/auth/drive.file pada Data Access. Pertahankan konfigurasi skrip desktop yang masih dipakai.
+3. Di [Clients](https://console.cloud.google.com/auth/clients) buat klien baru jenis **Web application**. Daftarkan Authorized JavaScript origin `https://aldigunawan-dev.github.io` tanpa jalur atau garis miring terakhir. Alur ini menggunakan popup.
+4. Di [Credentials](https://console.cloud.google.com/apis/credentials) buat API key untuk Google Picker. Gunakan pembatasan Websites `https://aldigunawan-dev.github.io/*` dan pembatasan API ke Google Picker API. Catat nomor proyek numerik di [halaman proyek](https://console.cloud.google.com/home/dashboard).
+5. Isi Client ID Web, nomor proyek dan API key terbatas di **Google Drive**. Opsi ingat konfigurasi menyimpan tiga nilai web tersebut tanpa enkripsi di localStorage. Gunakan hanya pada perangkat pribadi. Origin GitHub Pages digunakan bersama dengan proyek lain di domain pengguna yang sama. Gunakan domain khusus bila ada situs lain yang tidak tepercaya.
+6. Pilih **Masuk dengan Google → Pilih berkas Drive**. Pilih beberapa berkas .md asli, lalu **Buka pilihan**. Ulangi per subfolder. **Daftar akses** menawarkan berkas yang sudah dibagikan ke aplikasi. Pilih hanya berkas aktif dan hindari nama ganda.
 
-[Dokumentasi GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+### Mengelola perubahan
 
-## Jalankan secara lokal
+- Gunakan **Simpan & ekspor → Google Drive → Periksa pembaruan**. Buka dokumen lalu pilih **Tinjau Drive** untuk membandingkan isi. Bila versi luar berubah, unduh hasil edit lokal dan ambil sumber terbaru sebelum menggabungkan secara manual.
+- Saat mengirim, situs memeriksa versi Drive lagi dan membaca kembali hasil. Pemeriksaan ini tidak menjamin penguncian atomik jika dua orang mengubah berkas tepat bersamaan. Hindari menulis paralel lewat skrip dan web.
+- **Riwayat → Muat revisi Drive** menampilkan revisi yang masih disediakan Google untuk berkas tersebut. Retensi Google terbatas. Tetap simpan salinan penting. Pemulihan masuk ke sesi lokal dahulu.
+- Dokumen lokal dapat disalin sebagai berkas baru di Drive Saya. Pilihan ini membuat salinan terpisah. Gunakan dokumen tertaut untuk memperbarui sumber asli.
+- Token OAuth hanya berada dalam memori tab. Masuk ulang saat kedaluwarsa. Keluar membersihkan token sesi. Untuk mencabut izin akun, gunakan [koneksi Google](https://myaccount.google.com/connections).
+- Sinkronisasi berjalan atas permintaan saat situs terbuka. Tidak ada proses latar belakang, pengubahan Google Docs, penggantian nama otomatis atau sinkronisasi direktori laptop.
 
-Buka terminal di folder hasil ekstrak, jalankan `python3 -m http.server 8000`, lalu buka `http://localhost:8000`.
+## Publikasi
 
-## Dependensi
+GitHub Pages menerbitkan root branch `gh-pages`. Setelah meninjau perubahan `main`, majukan `gh-pages` ke commit yang telah diuji dan cek [Actions](https://github.com/aldigunawan-dev/melankolis-data/actions). Untuk pengembangan lokal gunakan server statis dari direktori aplikasi saja. Daftarkan origin lokal secara terpisah jika perlu menguji OAuth.
 
-- fflate 0.8.2 untuk membuka ZIP.
-- Marked 18.4.2 untuk membaca Markdown.
-- DOMPurify 3.4.10 untuk menyaring HTML hasil render.
-
-Lisensi tersedia di folder `vendor/`.
-
-## Pencarian dan navigasi
-
-- Pilihan **Kata utuh** aktif saat pertama kali dibuka. Matikan untuk menemukan potongan kata. Pencarian memeriksa semua kata dalam kombinasi judul, nama berkas, ID, dan isi tiap bagian. Frasa yang berurutan mendapat prioritas.
-- Kategori ditentukan dari nama dan jalur berkas. Pilih **Semua dokumen** untuk menghapus filter kategori. **Terakhir dibaca** menampilkan hingga 15 dokumen selama sesi aktif.
-- Tautan Markdown lokal dan rujukan seperti `WORLD_CONTEXT#WORLD-RUMAH-POS` bisa diikuti saat dokumen dan bagian tujuan tersedia. Tekan Esc di luar kolom input untuk kembali. Gunakan pencarian daftar bagian pada dokumen panjang.
-- Untuk membuka aplikasi tanpa server, ekstrak paket dan buka index.html di Chrome. Semua berkas pendukung harus tetap di lokasi relatif yang sama.
-- Jangan unggah ZIP data, konfigurasi akses, atau dokumen pribadi ke GitHub. Aplikasi tidak menyinkronkan perubahan Drive.
-
-## Rencana pengembangan
-
-1. Versi ini mendukung baca dan cari lokal, navigasi antardokumen, serta riwayat sesi.
-2. Tahap selanjutnya dapat menambahkan pemilihan berkas Drive privat dengan izin baca terbatas dan pemutusan akses. Uji perubahan izin dan pembaruan indeks sebelum mengaktifkan sinkronisasi.
-3. Tampilan kronologi, relasi, dan perkembangan per act membutuhkan rujukan sumber serta status keputusan yang eksplisit agar rencana dapat dibedakan dari kejadian dalam naskah.
+Dependensi lokal dan lisensinya ada di vendor (fflate, Marked, DOMPurify, jsdiff). Pustaka Google dimuat ketika membuka integrasi Drive. Referensi pengembang tersedia untuk [OAuth Web](https://developers.google.com/identity/oauth2/web/guides/use-token-model), [Google Picker](https://developers.google.com/workspace/drive/picker/guides/web-picker-sample) dan [revisi Drive](https://developers.google.com/workspace/drive/api/guides/manage-revisions).

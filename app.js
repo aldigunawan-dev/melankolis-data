@@ -7,6 +7,7 @@ const categories = [
   ['world', 'Latar dan dunia'],
   ['motifs', 'Tema dan simbol'],
   ['notes', 'Referensi'],
+  ['ideas','Ide'],
   ['recent', 'Terakhir dibaca']
 ];
 const archiveLimit = 50 * 1024 * 1024;
@@ -40,6 +41,7 @@ function stem(path) {
 
 function classify(path) {
   const name = stem(path);
+  if (/^(IDE_|BANK_IDE|IDEA_)/.test(name)) return 'ideas';
   if (/THEME|SYMBOL|SIMBOL|MOTIF/.test(name)) return 'motifs';
   if (/CHARACTER|KARAKTER|TOKOH/i.test(path)) return 'characters';
   if (/PLOT|CHAPTER|BAB_|ACT_SUMMAR|SETUP_THREADS|EVENTS_BACKSTORY|^CH\d+_/.test(name)) return 'plot';
@@ -88,11 +90,11 @@ function parseDocument(path, text, index) {
     section.status = label ? label[1] + ': ' + cleanText(label[2]) : '';
   }
   const pretty = title === title.toUpperCase() ? title.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\bUks\b/g, 'UKS').replace(/\bSma\b/g, 'SMA') : title;
-  return { id: index, name, title: pretty, path, category: classify(path), sections };
+  return { raw:text, base:text, versions:[], id: index, name, title: pretty, path, category: classify(path), sections };
 }
 
 function eligible(path) {
-  return markdownFile.test(path) && !path.split('/').some((part) => part.startsWith('.') || part === '__MACOSX' || part === '..');
+  return markdownFile.test(path) && !/[\\:\x00-\x1f]/.test(path) && !path.split('/').some((part) => !part || part.startsWith('.') || part === '__MACOSX' || part === '..');
 }
 
 function readArchive(buffer) {
@@ -101,8 +103,8 @@ function readArchive(buffer) {
   try {
     return Object.entries(fflate.unzipSync(new Uint8Array(buffer), {
       filter(entry) {
-        if (!eligible(entry.name)) return false;
-        entries += 1;
+        if (entry.name !== 'arsip-riwayat.json' && !eligible(entry.name)) return false;
+        if (entry.name !== 'arsip-riwayat.json') entries += 1;
         bytes += entry.originalSize;
         if (entries > documentLimit || bytes > archiveLimit) {
           throw new RangeError('Ukuran hasil ekstrak melebihi 50 MB atau 1.000 dokumen.');
@@ -117,9 +119,13 @@ function readArchive(buffer) {
 }
 
 function loadDocuments(entries, demo = false) {
-  const usable = entries.filter(([, body]) => body.trim());
+  const usable = entries.filter(([path, body]) => eligible(path) && body.trim());
+  if (new Set(usable.map(([p])=>p.toLowerCase())).size !== usable.length) throw Error('Ada nama berkas yang sama. Impor ZIP dengan jalur folder berbeda.');
+  const extra = entries.find(([path])=>path==='arsip-riwayat.json');
   if (!usable.length) throw new Error('Tidak ada berkas Markdown yang berisi teks.');
   const docs = usable.map(([path, body], index) => parseDocument(path, body, index));
+  if (extra) restoreMeta(docs,JSON.parse(extra[1]));
+  resetSession();
   docs.sort((a, b) => collator.compare(a.title, b.title) || collator.compare(a.path, b.path));
   state.trail = [];
   state.recent = [];
@@ -134,7 +140,9 @@ async function importFiles() {
   const files = Array.from(filePicker.files);
   filePicker.value = '';
   if (!files.length || state.loading) return;
+  if (!allowReplace()) return;
   state.loading = true;
+  document.querySelector('.workspace').inert=true;
   byId('import').disabled = true;
   announce('Membaca berkas…');
   try {
@@ -153,6 +161,7 @@ async function importFiles() {
     announce(error.message, true);
   } finally {
     state.loading = false;
+    document.querySelector('.workspace').inert=false;
     byId('import').disabled = false;
   }
 }
@@ -179,12 +188,15 @@ function renderNavigation() {
 
 function render() {
   renderNavigation();
+  drawNav();
   if (state.reader) return renderReader();
   view.replaceChildren();
   if (!state.docs.length) {
     view.append(byId('welcome').content.cloneNode(true));
+    setupStart();
     return;
   }
+  if (state.page && !searchInput.value.trim()) return showPage();
   const docs = state.category === 'recent' ? state.recent : state.docs.filter((doc) => state.category === 'all' || state.category === doc.category);
   const query = searchInput.value.trim();
   if (query) return renderResults(docs, query);
@@ -196,6 +208,9 @@ function render() {
     view.append(element('p', 'empty', state.category === 'recent' ? 'Dokumen yang kamu buka akan muncul di sini selama sesi ini.' : 'Arsip ini belum berisi dokumen untuk kategori tersebut.'));
     return;
   }
+  makeCards(docs);
+}
+function makeCards(docs){
   const cards = element('div', 'cards');
   for (const doc of docs) {
     const card = element('button', 'card');
@@ -277,6 +292,7 @@ function renderResults(docs, query) {
 }
 
 function openDocument(doc, section) {
+  state.selected = section?.key;
   state.trail.push({doc: state.reader, y: window.scrollY});
   state.recent = [doc, ...state.recent.filter(item => item !== doc)].slice(0, 15);
   state.reader = doc;
@@ -374,6 +390,7 @@ function renderReader() {
   back.addEventListener('click', () => {
     const previous = state.trail.pop();
     state.reader = previous?.doc || null;
+    state.selected = undefined;
     render();
     byId('content').focus({preventScroll:true});
     window.scrollTo(0, previous?.y || 0);
@@ -385,6 +402,7 @@ function renderReader() {
   header.append(element('p', 'overline', categories.find(([id]) => id === doc.category)[1]), title, element('span', 'metadata', doc.path));
 
   const article = element('article');
+  article.addEventListener('focusin',e=>{ if(e.target.id?.startsWith('bagian-')) state.selected=doc.sections.find(s=>s.id===e.target.id)?.key; });
   const details = element('details', 'toc');
   details.open = window.matchMedia('(min-width: 901px)').matches;
   details.append(element('summary', '', 'Daftar bagian'));
@@ -408,8 +426,8 @@ function renderReader() {
     }
     const safe = DOMPurify.sanitize(marked.parse(section.markdown), {
       USE_PROFILES: { html: true },
-      FORBID_TAGS: ['img', 'picture', 'audio', 'video', 'source', 'style', 'form', 'button', 'iframe'],
-      FORBID_ATTR: ['id', 'name', 'style', 'src', 'srcset', 'ping', 'download'],
+      FORBID_TAGS: ['base','meta','link','dialog','textarea','select','input','object','embed','img', 'picture', 'audio', 'video', 'source', 'style', 'form', 'button', 'iframe'],
+      FORBID_ATTR: ['class','autofocus','tabindex','contenteditable','target','id', 'name', 'style', 'src', 'srcset', 'ping', 'download'],
       RETURN_DOM_FRAGMENT: true
     });
     for (const input of safe.querySelectorAll('input')) {
@@ -453,6 +471,7 @@ function renderReader() {
   up.setAttribute('aria-label','Ke atas');
   up.onclick = () => window.scrollTo(0,0);
   view.replaceChildren(back, header, layout, up);
+  readerTools(doc,header);
 }
 
 const demoEntries = [
@@ -464,6 +483,8 @@ const demoEntries = [
 byId('import').addEventListener('click', () => filePicker.click());
 filePicker.addEventListener('change', importFiles);
 byId('clear').addEventListener('click', () => {
+  if (!allowReplace()) return;
+  resetSession();
   state.trail = [];
   state.recent = [];
   state.limit = resultLimit;
@@ -475,6 +496,7 @@ byId('clear').addEventListener('click', () => {
 document.querySelector('.brand').addEventListener('click', (event) => {
   event.preventDefault();
   state.trail = [];
+  state.page = 'home';
   state.category = 'all';
   state.reader = null;
   searchInput.value = '';
@@ -486,6 +508,7 @@ nav.addEventListener('click', (event) => {
   if (!button || !state.docs.length) return;
   state.trail = [];
   state.limit = resultLimit;
+  state.page = '';
   state.category = button.dataset.category;
   state.reader = null;
   render();
@@ -497,12 +520,15 @@ view.addEventListener('click', (event) => {
 });
 byId('exact').addEventListener('change', () => searchInput.dispatchEvent(new Event('input')));
 searchInput.addEventListener('input', () => {
+  if (state.page) state.category = 'all';
+  state.page = '';
   state.trail = [];
   state.limit = resultLimit;
   state.reader = null;
   render();
 });
 document.addEventListener('keydown', (event) => {
+  if (byId('panel').open) return;
   if (event.key === 'Escape' && state.reader && !event.target.closest('input')) {
     view.querySelector('.back').click();
     return;
@@ -513,4 +539,3 @@ document.addEventListener('keydown', (event) => {
   searchInput.focus();
   searchInput.select();
 });
-render();

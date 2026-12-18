@@ -3,14 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/ https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; connect-src https://www.googleapis.com https://accounts.google.com https://apis.google.com https://content.googleapis.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://picker.google.com https://apis.google.com; img-src 'self' data: https://www.gstatic.com; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="theme-color" content="#f5f4ee">
   <title>Melankolis · Arsip Novel</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./vendor/fflate.js"></script>
   <script defer src="./vendor/marked.js"></script>
   <script defer src="./vendor/purify.js"></script>
+  <link rel="stylesheet" href="./work.css">
+  <script defer src="./vendor/diff.js"></script>
   <script defer src="./app.js"></script>
+  <script defer src="./atlas.js"></script>
+  <script defer src="./studio.js"></script>
+  <script defer src="./drive.js"></script>
 </head>
 <body>
   <a class="skip" href="#content">Lewati ke konten</a>
@@ -20,6 +25,7 @@
       <span>Melankolis<small>Arsip novel</small></span>
     </a>
     <div class="top-actions">
+      <button class="button quiet" id="storage">Simpan &amp; ekspor</button>
       <button id="clear" class="button quiet" type="button" hidden>Tutup arsip</button>
       <button id="import" class="button primary" type="button"><span aria-hidden="true">＋</span> Impor konteks</button>
       <input id="files" type="file" accept=".zip,.md,.markdown" multiple hidden>
@@ -31,10 +37,11 @@
         <span class="overline">Arsip</span>
         <p id="archive">Belum ada berkas</p>
       </div>
+      <nav id="explore" aria-label="Jelajahi"></nav>
       <nav id="categories" aria-label="Kategori dokumen"></nav>
       <div class="privacy">
         <span class="privacy-icon" aria-hidden="true"></span>
-        <div><strong>Impor lokal</strong><p>Isi berkas diproses di browser dan dimuat selama sesi ini.</p></div>
+        <div><strong id="mode">Sesi lokal</strong><p id="modeInfo">Ekspor sebelum menutup atau simpan di perangkat.</p></div>
       </div>
     </aside>
     <main id="content" tabindex="-1">
@@ -58,12 +65,14 @@
         <p class="intro">Telusuri karakter, plot, dan latar. Lompat langsung ke bagian yang kamu butuhkan.</p>
         <button type="button" class="button primary pick">Pilih berkas konteks</button>
         <button type="button" id="demo" class="button quiet">Lihat contoh</button>
-        <p class="formats">ZIP atau Markdown · Maks. 50 MB · Diproses di perangkat ini</p>
+        <p class="formats">ZIP atau Markdown · Maks. 50 MB</p>
+        <div class="choices"><button class="button quiet resume" hidden>Buka simpanan</button><button class="button quiet connect">Google Drive</button></div>
       </div>
       <div class="archive-art" aria-hidden="true">
         <div class="sun"></div><div class="ridge far"></div><div class="ridge near"></div>
       </div>
     </div>
   </template>
+  <dialog id="panel" aria-labelledby="panelTitle"></dialog>
 </body>
 </html>
