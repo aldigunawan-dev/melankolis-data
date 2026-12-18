@@ -10,12 +10,13 @@
   <script defer src="./vendor/fflate.js"></script>
   <script defer src="./vendor/marked.js"></script>
   <script defer src="./vendor/purify.js"></script>
-  <link rel="stylesheet" href="./work.css">
+  <link rel="stylesheet" href="./work.css?v=3">
   <script defer src="./vendor/diff.js"></script>
-  <script defer src="./app.js"></script>
-  <script defer src="./atlas.js"></script>
-  <script defer src="./studio.js"></script>
-  <script defer src="./drive.js"></script>
+  <script defer src="./app.js?v=3"></script>
+  <script defer src="./atlas.js?v=3"></script>
+  <script defer src="./studio.js?v=3"></script>
+  <script defer src="./folder.js?v=3"></script>
+  <script defer src="./drive.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#content">Lewati ke konten</a>
@@ -63,10 +64,11 @@
         <p class="overline">Ruang penulis</p>
         <h1>Arsip novel</h1>
         <p class="intro">Telusuri karakter, plot, dan latar. Lompat langsung ke bagian yang kamu butuhkan.</p>
-        <button type="button" class="button primary pick">Pilih berkas konteks</button>
+        <button type="button" class="button primary autoDrive">Buka /Melankolis</button>
+        <button type="button" class="button quiet pick">Pilih berkas konteks</button>
         <button type="button" id="demo" class="button quiet">Lihat contoh</button>
-        <p class="formats">ZIP atau Markdown · Maks. 50 MB</p>
-        <div class="choices"><button class="button quiet resume" hidden>Buka simpanan</button><button class="button quiet connect">Google Drive</button></div>
+        <p class="formats">Login Google untuk membuka folder otomatis atau impor ZIP dan Markdown hingga 50 MB.</p>
+        <div class="choices"><button class="button quiet resume" hidden>Buka simpanan</button><button class="button quiet connect">Google Drive</button><small class="hint">Pilih berkas untuk sinkronisasi</small></div>
       </div>
       <div class="archive-art" aria-hidden="true">
         <div class="sun"></div><div class="ridge far"></div><div class="ridge near"></div>

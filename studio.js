@@ -48,6 +48,7 @@ function task(label,fn,css='button outline'){
   },css);
 }
 function resetSession(){
+  state.folder?.controller.abort();state.folder=null;
   Object.assign(state,{page:'home',filters:{},idx:null,dirty:false,cache:null,selected:null});
 }
 function allowReplace(){
@@ -58,7 +59,7 @@ window.addEventListener('beforeunload',e=>{
 });
 function syncLabel(){
   const n=state.docs.filter(d=>d.remote).length;
-  byId('mode').textContent=n?'Drive · '+n+' berkas':state.cache?'Simpanan terenkripsi':'Sesi lokal';
+  byId('mode').textContent=n?'Drive · '+n+' berkas':state.folder?'Salinan Drive · baca':state.cache?'Simpanan terenkripsi':'Sesi lokal';
   byId('modeInfo').textContent=state.dirty?'Cadangkan perubahan lewat Simpan & ekspor.':'Perubahan dikirim ke Drive hanya saat kamu memilihnya.';
   byId('storage').textContent=state.dirty?'Simpan & ekspor •':'Simpan & ekspor';
 }
@@ -202,6 +203,8 @@ function historyView(){
   for(const {d,v} of items)view.append(versionButton(d,v));
 }
 function readerTools(d,header){
+  if(d.source)header.append(bar(folderReader.link(d.source),info(d.plain?'Hanya baca':'Edit lokal sampai ditautkan melalui Picker.')));
+  if(d.plain)return;
   const tools=bar(btn('Edit konteks',()=>edit(d),'button primary'),btn('Riwayat ('+d.versions.length+')',()=>historyPanel(d),'button outline'),btn('Unduh .md',()=>download(d.path.split('/').at(-1),d.raw,'text/markdown')));
   if(d.remote)tools.append(btn('Tinjau Drive',()=>reviewDrive(d),'button outline'));
   header.append(tools);
@@ -282,9 +285,11 @@ function setupStart(){
   resume.onclick=()=>localSave(true);
   vault().then(old=>{resume.hidden=!old}).catch(()=>{});
   view.querySelector('.connect').onclick=driveDialog;
+  view.querySelector('.autoDrive').onclick=folderReader.start;
 }
 function storage(){
   const body=modal('Simpan & ekspor');if(!body)return;
+  if(state.folder)body.append(info('Salinan dan ekspor hanya menyertakan Markdown aktif. Naskah Google Docs dan arsip tetap di Drive.'));
   body.append(info('Simpan ulang setelah mengedit. ZIP berisi dokumen privat dalam bentuk terbaca.'),
     bar(btn('Simpan di perangkat',()=>localSave(false),'button primary'),btn('Google Drive',driveDialog,'button outline')),
     el('h3','','Unduh salinan'),

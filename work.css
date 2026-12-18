@@ -92,3 +92,14 @@
 .chip:hover{background:#cddfce}
 #explore,.sidebar{scrollbar-width:thin}
 #panel[aria-busy=true] .panelhead button{visibility:hidden}
+.literal{white-space:pre-wrap;overflow-wrap:anywhere}
+.folderRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.folderRow .result{margin:0;padding:9px 12px}
+.folderRow .hint{font-size:.8rem;max-width:180px}
+.folderRow a, .tools a.button{text-decoration:none;font-size:.85rem}
+.sheet progress{width:100%;accent-color:var(--green)}
+@media(max-width:680px){
+ .folderRow{grid-template-columns:1fr auto;gap:6px}
+ .folderRow>:first-child{grid-column:1/-1}
+ .folderRow a{min-height:36px;padding:6px 9px}
+}

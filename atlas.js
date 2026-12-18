@@ -10,8 +10,8 @@ function go(page){
 }
 function drawNav(){
   const rail=byId('explore'); rail.replaceChildren();
-  if(!state.docs.length) return;
-  for(const [id,label] of Object.entries(pages)){
+  if(!hasArchive()) return;
+  for(const [id,label] of Object.entries(state.folder?{...pages,folder:'Folder Drive'}:pages)){
     const b=btn(label,()=>go(id),'category');
     if(state.page===id)b.setAttribute('aria-current','true');
     rail.append(b);
@@ -94,11 +94,12 @@ function makeIndex(){
 function showPage(){
   const p=state.page,idx=state.idx??=makeIndex();
   const head=el('div','list-head');
-  head.append(el('h1','',pages[p]),btn('Dokumen baru',()=>edit(null),'button outline'));
+  head.append(el('h1','',p==='folder'?'Folder Drive':pages[p]),btn('Dokumen baru',()=>edit(null),'button outline'));
   const tools=el('div','tools');tools.id='filters';
   view.append(head,tools);
+  if(p==='folder')return folderReader.showFolder();
   if(p==='ideas'){
-    const items=idx.rows.filter(({d,s})=>d.category==='ideas'&&s.markdown.trim());
+    const items=idx.rows.concat((state.folder?.extra||[]).map(d=>({d,s:d.sections[0]}))).filter(({d,s})=>d.category==='ideas'&&s.markdown.trim());
     const statuses=[...new Set(items.map(({s})=>field(s,'Status')||'Belum berstatus'))];
     const status=filter('idea','Status ide',[['','Semua status'],...statuses.map(x=>[x,x])]);
     tools.append(btn('Catat ide',()=>edit(null,true),'button primary'));
@@ -146,6 +147,7 @@ function showPage(){
     const b=btn(label,()=>go(to),'metric');b.prepend(el('strong','',n));board.append(b);
   }
   view.append(board);
+  if(state.folder)folderReader.folderBar();
   if(state.recent.length){
     group('Lanjut membaca');
     const row=el('div','tools'); for(const d of state.recent.slice(0,4))row.append(jump(d,null,d.title,'button outline'));
@@ -157,7 +159,7 @@ function showPage(){
     view.append(sectionRow(latest.receipt.d,latest.receipt.s,'Chapter '+latest.ch+' · Act '+latest.num,latest.status));
   }
   group('Semua dokumen');
-  makeCards(state.docs);
+  makeCards(activeDocs());
 }
 function chronology(idx){
   const mode=filter('mode','Urutan',[['acts','Chapter & act'],['events','Sebelum Chapter 1'],['arcs','Babak & alur lanjutan']]);

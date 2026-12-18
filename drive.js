@@ -16,8 +16,15 @@ const drive=(()=>{
       document.head.append(e);
     });
   }
+  let identityLoading;
+  async function identity(){
+    if(!window.google?.accounts?.oauth2){
+      try{await (identityLoading??=script('https://accounts.google.com/gsi/client'))}
+      catch(e){identityLoading=null;throw e}
+    }
+  }
   async function init(){
-    if(!window.google?.accounts?.oauth2)await script('https://accounts.google.com/gsi/client');
+    await identity();
     if(!window.gapi)await script('https://apis.google.com/js/api.js');
     await new Promise((ok,no)=>gapi.load('picker',{callback:ok,onerror:no,timeout:18000,ontimeout:()=>no(Error('Google Picker belum tersedia.'))}));
   }
@@ -113,7 +120,7 @@ const drive=(()=>{
       const same=docs.filter(d=>d.path.split('/').at(-1).toLowerCase()===path.toLowerCase());
       if(same.length){
         const d=same[0];
-        if(same.length!==1||d.remote||matches.some(pair=>pair[0]===d)||state.demo)throw Error('Nama '+path+' ambigu. Pilih satu berkas per nama di arsip kosong.');
+        if(same.length!==1||d.remote||(d.source&&d.source.id!==item.remote.id)||matches.some(pair=>pair[0]===d)||state.demo)throw Error('Nama '+path+' ambigu. Pilih satu berkas per nama di arsip kosong.');
         matches.push([d,item]);continue;
       }
       const doc=parseDocument(path,item.raw,docs.length);
@@ -126,7 +133,7 @@ const drive=(()=>{
       if(d.raw===item.raw)d.base=item.raw;
       else if(d.base!==item.raw)d.needsPull=true;
     }
-    if(!state.docs.length)resetSession();
+    if(!state.docs.length&&!state.folder)resetSession();
     state.docs=docs.sort((a,b)=>collator.compare(a.title,b.title));state.idx=null;
     dismiss();go('home');announce('Drive terhubung. '+docs.length+' dokumen aktif. Gunakan Google Drive untuk memeriksa pembaruan.');
   }
@@ -250,7 +257,7 @@ const drive=(()=>{
     if(!list.children.length)list.append(info('Tidak ada revisi Drive yang dapat dibaca.'));
     body.querySelector('.remoteVersions')?.remove();list.className='remoteVersions';body.append(list);
   }
-  return {dialog,review,revisions,logout};
+  return {dialog,review,revisions,logout,identity,webClient};
 })();
 function driveDialog(){drive.dialog()}
 function reviewDrive(d){drive.review(d)}

@@ -6,7 +6,7 @@ Data explorer dan editor Markdown untuk arsip dan konteks Melankolis. Kode situs
 
 ## Mulai
 
-Pilih **Lihat contoh** untuk mencoba pembaca dengan data fiktif. Pilih **Pilih berkas konteks** untuk mengimpor satu ZIP atau beberapa berkas Markdown. Arsip dibatasi sampai 1.000 berkas dan 50 MB sebelum dan setelah ekstraksi. Gambar, dokumen Google asli, serta format lain tidak diimpor. Ekspor ulang hanya mencakup dokumen Markdown yang dibaca aplikasi dan riwayat bila dipilih.
+Pilih **Lihat contoh** untuk mencoba pembaca dengan data fiktif. Pilih **Pilih berkas konteks** untuk mengimpor satu ZIP atau beberapa berkas Markdown. Arsip dibatasi sampai 1.000 berkas dan 50 MB sebelum dan setelah ekstraksi. Impor lokal melewati gambar dan format selain Markdown. Untuk Google Docs gunakan mode folder otomatis. Ekspor ulang hanya mencakup dokumen Markdown yang dibaca aplikasi dan riwayat bila dipilih.
 
 - **Ikhtisar** menampilkan jumlah act, cakupan ringkasan, setup terbuka, dan rujukan yang perlu ditinjau.
 - **Linimasa** memasangkan ID PL-CH…-A… dan AS-CH…-A… serta menyediakan tampilan peristiwa sebelum Chapter 1 dan alur per babak. Urutan kejadian di luar act mengikuti dokumen sumber.
@@ -28,7 +28,16 @@ Pilih **Lihat contoh** untuk mencoba pembaca dengan data fiktif. Pilih **Pilih b
 
 Fitur ini opsional. Situs resmi mengisi Client ID OAuth Web publik dan nomor proyek. API key dan Client Secret tidak disertakan dalam kode. Masuk melalui situs dari browser biasa, termasuk Chrome di Android. Jangan gunakan OAuth Desktop, token.json atau client_secret.json pada halaman web.
 
-### Konfigurasi untuk pemilik proyek
+### Buka /Melankolis otomatis
+
+Pilih **Buka /Melankolis → Masuk dengan Google**. Gunakan akun yang menyimpan folder tersebut langsung di Drive Saya. Mode ini hanya membutuhkan Google Drive API dan OAuth Web. Periksa langkah 1–3 di bawah, dengan scope `https://www.googleapis.com/auth/drive.readonly` di [Data Access](https://console.cloud.google.com/auth/scopes). Picker dan API key tidak diperlukan. Izin baca ini mencakup seluruh Drive dan termasuk scope terbatas Google. Aplikasi membatasi penelusuran lewat kode. Jika tidak ingin memberi izin ini, gunakan Picker atau impor lokal.
+
+- Aplikasi mencari satu folder Melankolis di akar Drive Saya. Nama ganda membatalkan impor. Subfolder ditelusuri tanpa mengikuti pintasan. Data tidak dikirim ke GitHub. Token baca hanya digunakan di tab untuk pemuatan ini. Tutup arsip untuk menghentikan pemuatan dan mengeluarkan data dari tampilan.
+- Pencarian utama mencakup dokumen aktif, termasuk isi Google Docs dalam bentuk teks biasa. **Folder Drive** mencantumkan semua entri dan menyediakan pencarian terpisah termasuk isi old, diff dan Public shared yang dimuat setelah dokumen aktif. Gunakan **Buka di Drive** untuk format asli. Salinan di tab tidak diperbarui otomatis setelah pemuatan. Tutup arsip dan buka kembali untuk mengambil perubahan.
+- Batas pemindaian 10.000 entri. Pembacaan teks dibatasi hingga 1.000 dokumen, 50 MB total dan 10 MB per ekspor Google Docs. Markdown, TXT, diff, teks biasa dan Google Docs didukung. Berkas lain hanya mendapat tautan. Beberapa nama yang menyerupai kredensial dilewati. Simpan rahasia di luar folder ini.
+- Edit lokal dan cadangan hanya untuk Markdown aktif. Untuk memperbarui sumber, gunakan **Simpan & ekspor → Google Drive** lalu pilih berkas asli melalui Picker. Nama dan ID sumber harus cocok. Pengiriman tetap memerlukan tinjauan dan konfirmasi.
+
+### Konfigurasi untuk pemilik proyek dan mode Picker
 
 1. Di [Google Cloud](https://console.cloud.google.com/apis/dashboard), pilih proyek yang sudah digunakan untuk sinkronisasi. Aktifkan [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) dan [Google Picker API](https://console.cloud.google.com/apis/library/picker.googleapis.com).
 2. Di Google Auth Platform, cek informasi aplikasi dan [Audience](https://console.cloud.google.com/auth/audience). Jika aplikasi External masih Testing, tambahkan akun pemakai sebagai test user. Tambahkan scope https://www.googleapis.com/auth/drive.file pada Data Access. Pertahankan konfigurasi skrip desktop yang masih dipakai.

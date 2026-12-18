@@ -8,6 +8,8 @@ const categories = [
   ['motifs', 'Tema dan simbol'],
   ['notes', 'Referensi'],
   ['ideas','Ide'],
+  ['scripts','Naskah'],
+  ['archive','Arsip Drive'],
   ['recent', 'Terakhir dibaca']
 ];
 const archiveLimit = 50 * 1024 * 1024;
@@ -166,24 +168,28 @@ async function importFiles() {
   }
 }
 
+function activeDocs(){return state.folder?state.docs.concat(state.folder.extra):state.docs}
+function hasArchive(){return Boolean(state.folder||state.docs.length)}
 function renderNavigation() {
-  document.body.classList.toggle('start', !state.docs.length);
+  const docs=activeDocs();
+  document.body.classList.toggle('start', !hasArchive());
   nav.replaceChildren();
   for (const [id, label] of categories) {
-    const count = id === 'recent' ? state.recent.length : id === 'all' ? state.docs.length : state.docs.filter((doc) => doc.category === id).length;
+    if(id==='archive'||(id==='scripts'&&!state.folder))continue;
+    const count = id === 'recent' ? state.recent.length : id === 'all' ? docs.length : docs.filter((doc) => doc.category === id).length;
     const button = element('button', 'category', label);
     button.type = 'button';
     button.dataset.category = id;
     if (id === state.category) button.setAttribute('aria-current', 'true');
-    if (state.docs.length) button.append(element('span', 'count', count));
+    if (hasArchive()) button.append(element('span', 'count', count));
     nav.append(button);
   }
   byId('archive').textContent = state.demo
     ? 'Contoh fiktif · ' + state.docs.length + ' dokumen'
-    : state.docs.length ? state.docs.length + ' dokumen dimuat' : 'Belum ada berkas';
-  byId('clear').hidden = !state.docs.length;
-  byId('shortcut').hidden = !state.docs.length;
-  searchInput.disabled = !state.docs.length;
+    : hasArchive() ? docs.length + ' dokumen dimuat' : 'Belum ada berkas';
+  byId('clear').hidden = !hasArchive();
+  byId('shortcut').hidden = !hasArchive();
+  searchInput.disabled = !hasArchive();
 }
 
 function render() {
@@ -191,13 +197,13 @@ function render() {
   drawNav();
   if (state.reader) return renderReader();
   view.replaceChildren();
-  if (!state.docs.length) {
+  if (!hasArchive()) {
     view.append(byId('welcome').content.cloneNode(true));
     setupStart();
     return;
   }
   if (state.page && !searchInput.value.trim()) return showPage();
-  const docs = state.category === 'recent' ? state.recent : state.docs.filter((doc) => state.category === 'all' || state.category === doc.category);
+  const docs = state.category === 'recent' ? state.recent : activeDocs().filter((doc) => state.category === 'all' || state.category === doc.category);
   const query = searchInput.value.trim();
   if (query) return renderResults(docs, query);
   const label = categories.find(([id]) => id === state.category)[1];
@@ -424,6 +430,10 @@ function renderReader() {
       entry.append(link);
       toc.append(entry);
     }
+    if(doc.plain){
+      article.append(element('div','literal',section.text));
+      continue;
+    }
     const safe = DOMPurify.sanitize(marked.parse(section.markdown), {
       USE_PROFILES: { html: true },
       FORBID_TAGS: ['base','meta','link','dialog','textarea','select','input','object','embed','img', 'picture', 'audio', 'video', 'source', 'style', 'form', 'button', 'iframe'],
@@ -436,7 +446,7 @@ function renderReader() {
     }
     article.append(safe);
   }
-  wireReferences(article, doc);
+  if(!doc.plain)wireReferences(article, doc);
   const query = searchInput.value.trim();
   if (query) {
     const words = query.toLowerCase().split(/\s+/);
@@ -505,7 +515,7 @@ document.querySelector('.brand').addEventListener('click', (event) => {
 });
 nav.addEventListener('click', (event) => {
   const button = event.target.closest('[data-category]');
-  if (!button || !state.docs.length) return;
+  if (!button || !hasArchive()) return;
   state.trail = [];
   state.limit = resultLimit;
   state.page = '';
