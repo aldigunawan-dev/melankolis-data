@@ -1,5 +1,7 @@
 # melankolis-data
 
+[Buka Arsip Melankolis](https://aldigunawan-dev.github.io/melankolis-data/)
+
 Data explorer untuk arsip dan konteks Melankolis.
 
 ## Melankolis · Arsip Novel
@@ -8,7 +10,7 @@ Aplikasi statis berbahasa Indonesia untuk mencari dan membaca dokumen konteks. P
 
 ## Pakai
 
-1. Buka halaman, lalu pilih **Impor konteks**.
+1. Buka halaman, lalu pilih **Pilih berkas konteks**. Untuk mencoba tanpa data pribadi, pilih **Lihat contoh**.
 2. Pilih satu ZIP atau beberapa berkas `.md` / `.markdown`. ZIP boleh memuat subfolder seperti `bootstrap/`, `references/`, dan `mapping/`. Aplikasi membaca berkas Markdown secara rekursif. Aset di dalam ZIP seperti gambar dan Draw.io dilewati.
 3. Pilih kategori atau gunakan kolom pencarian. Untuk pintasan keyboard, tekan `/`.
 4. Pilih hasil untuk membuka dokumen pada bagian yang cocok. Daftar bagian dan rujukan `FILE#SECTION-ID` membantu berpindah jika dokumen tujuan ikut diimpor.
@@ -17,11 +19,11 @@ Satu impor memuat satu kumpulan dokumen. Impor berikutnya yang berhasil menggant
 
 Berkas dan indeks pencarian ada di memori tab. Setelah halaman dimuat ulang, impor kembali berkas. Aplikasi tidak mengunggah isi berkas, menggunakan penyimpanan browser, atau mengakses Drive. Semua dependensi sudah tersedia di dalam paket.
 
-## Deploy di GitHub Pages
+## Publikasi GitHub Pages
 
-1. Berkas situs tersedia di root branch `main`. Simpan ZIP konteks dan naskah di luar repo.
-2. Di repo, buka **Settings → Pages**. Pilih **Deploy from a branch**, lalu pilih **main** dan **/(root)**. Simpan.
-3. Setelah deployment selesai, gunakan URL yang ditampilkan GitHub Pages. Halaman langsung bisa digunakan tanpa npm, build, backend, atau konfigurasi Google.
+GitHub Pages menerbitkan isi root branch `gh-pages`. Kode sumber ada di `main`. Simpan ZIP konteks dan naskah di luar repositori publik ini.
+
+Setelah perubahan aplikasi di `main` diuji, periksa daftar berkas dan majukan `gh-pages` ke commit yang sudah ditinjau. Perubahan di `main` saja belum memperbarui situs. Pantau hasil publikasi di [Actions](https://github.com/aldigunawan-dev/melankolis-data/actions).
 
 [Dokumentasi GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
